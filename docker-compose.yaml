@@ -19,13 +19,14 @@ services:
       - databasenet
 
 networks:
-  quadientnet:
+  quadientnet:                   # สร้างโดย quadient-17-icm / LM
     name: quadientnet
+    external: true
   databasenet:
     name: databasenet
     external: true
 
 volumes:
-  quadient-data:
-    driver: local
+  quadient-data:                 # สร้างและใช้ร่วมกับ quadient-17-icm
     name: quadient-data
+    external: true

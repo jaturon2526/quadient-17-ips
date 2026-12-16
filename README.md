@@ -40,7 +40,29 @@ docker compose logs -f inspire-ips
 | --- | --- |
 | 30354 | IPS server (Designer, `InspirePSCLI`) |
 
-Network `quadientnet` สร้างโดย compose (ใช้ร่วมกับ LM/ICM), `databasenet` เป็น external ต้องมีอยู่ก่อน (`docker network create databasenet`)
+Network `quadientnet`, `databasenet` และ volume `quadient-data` เป็น `external` — สร้างไว้แล้วโดยโปรเจ็ค ICM/LM ต้อง `docker compose up -d` ฝั่ง ICM ก่อน
+
+## เช็กว่า IPS ทำงานจริง
+
+ใน `docker compose logs inspire-ips` ต้องเห็น:
+
+```text
+Inspire Production Server 17.0 SP8 Factory System
+Net license (<IP ของ License Manager>)
+Logged in to ICM server 'inspire-icm:30353' (...), username 'admin'.
+Started listening on port 30354
+```
+
+## Build image
+
+ใช้ build kit เดียวกับ ICM (บน host อยู่ที่ `~/quadient-icm-build`) แต่เปลี่ยน target เป็น `ips`:
+
+```bash
+docker build -t localhost/inspire/ips:latest --target ips \
+  --build-arg EULA_ACCEPTED=1 -f dockerfiles/Dockerfile content
+```
+
+Image รันเป็น non-root uid 1001 / gid 0; work dir อยู่ใน volume `quadient-data` (`ips/`, `ips-icmcache/`)
 
 ## ทดสอบด้วย Designer CLI
 

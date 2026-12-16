@@ -18,18 +18,20 @@
 
 ## บริบทโปรเจ็ค
 
-- Container `inspire-ips` รัน Quadient Inspire Production Server 17 จาก image `localhost/inspire/ips:latest` (build จาก kit ของ Quadient เหมือน ICM)
+- Container `inspire-ips` รัน Quadient Inspire Production Server 17 จาก image `localhost/inspire/ips:latest` — build จาก kit ของ Quadient (บน host `~/quadient-icm-build`):
+  `docker build -t localhost/inspire/ips:latest --target ips --build-arg EULA_ACCEPTED=1 -f dockerfiles/Dockerfile content`
 - Port `30354` (IPS server) — client เช่น Designer / `InspirePSCLI.bin -s inspire-ips -p 30354`
 - License: `CX_LIC_SERVER=inspire-lm-0f73b823:9961` ผ่าน network `quadientnet` (โปรเจ็ค `../quadient-17-lm-0f73b823`)
 - ICM: `ICM_HOST=inspire-icm` / `ICM_PORT=30353` (โปรเจ็ค `../quadient-17-icm`); `ICM_PASS` ต้องตรงกับรหัส `admin` ของ ICM
-- Network `databasenet` เป็น external (ต้องมีอยู่ก่อน); volume `quadient-data` ใช้ร่วมกับ `inspire-icm`; bind mount `/mnt/quadient-file-share` → `/home/node`
+- Network `quadientnet`, `databasenet` และ volume `quadient-data` เป็น `external` (สร้างโดย ICM — ต้อง up ICM ก่อน); bind mount `/mnt/quadient-file-share` → `/home/node`
+- ตรวจสถานะ: log ต้องมี `Net license (<IP ของ LM>)`, `Logged in to ICM server 'inspire-icm:30353'`, `Started listening on port 30354`
 - Deploy: `docker compose up -d` (systemd unit และ `ReadMe.txt` เดิมอยู่ใน `deprecated/`)
 
 ## ข้อควรระวัง
 
 - `inspire-ips.env` มี `ICM_PASS` — git-ignored ห้ามแสดงค่า, ใช้ `inspire-ips.env.example` เป็นแม่แบบ (ต้องไม่มีค่า, CI ตรวจ)
 - ต้องเริ่ม LM และ ICM ก่อน IPS; ห้ามแตะ/restart container LM หรือ ICM จากโปรเจ็คนี้
-- ห้ามใส่ `user: root` หรือ `privileged`; คง `security_opt: no-new-privileges:true`
+- Image รันเป็น non-root uid 1001 / gid 0 — ห้ามใส่ `user: root` หรือ `privileged`; คง `security_opt: no-new-privileges:true`
 - ไฟล์ `.sh`, `.yaml`, `.env` ต้องเป็น LF (บังคับด้วย `.gitattributes`)
 - Deploy ทดสอบ: host/user/path อยู่ใน `CLAUDE.local.md` (git-ignored) — host ใช้ร่วมกับ service อื่น; ห้ามใช้ `docker compose down -v` หรือ prune
 - CI: `.github/workflows/ci.yml` (yamllint, `docker compose config`, trivy config/secret scan) ต้องผ่านก่อน merge
