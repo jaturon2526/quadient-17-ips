@@ -1,6 +1,8 @@
 # Inspire Production Server (IPS) 17
 
-Container ของ Quadient Inspire Production Server 17 (`localhost/inspire/ips:latest`) ที่ดึงงานจาก Inspire Content Manager [`inspire-icm`](../quadient-17-icm) และรับ license จาก License Manager [`inspire-lm-0f73b823`](../quadient-17-lm-0f73b823)
+[![CI](https://github.com/jaturon2526/quadient-17-ips/actions/workflows/ci.yml/badge.svg)](https://github.com/jaturon2526/quadient-17-ips/actions/workflows/ci.yml)
+
+Container ของ Quadient Inspire Production Server 17 (`localhost/inspire/ips:latest`) ที่ดึงงานจาก Inspire Content Manager [`inspire-icm`](https://github.com/jaturon2526/quadient-17-icm) และรับ license จาก License Manager [`inspire-lm-0f73b823`](https://github.com/jaturon2526/quadient-17-lm-0f73b823)
 CI ตรวจ `yamllint`, `docker compose config` และ `trivy` (config + secret) ทุก push
 
 ```text
