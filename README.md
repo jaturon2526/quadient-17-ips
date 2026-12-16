@@ -16,7 +16,7 @@ CI ตรวจ `yamllint`, `docker compose config` และ `trivy` (config + 
 
 - **`inspire-ips.env`** มี `ICM_PASS` ห้ามนำขึ้น git และควรตั้ง `chmod 600` บน host ให้สร้างจาก `inspire-ips.env.example`
 - **ต้องเริ่ม License Manager และ ICM ก่อน IPS** ห้าม restart หรือแตะ container LM/ICM จากโปรเจ็คนี้
-- **`ICM_PASS` ต้องตรงกับรหัส `admin` ของ ICM** ที่เปลี่ยนแล้ว (ห้ามใช้ค่า default)
+- **`ICM_PASS` ต้องตรงกับรหัส `admin` ของ ICM** — เปลี่ยนรหัสใน Designer (Users | Change Password) แล้วแก้ `inspire-ips.env` และ `docker compose up -d --force-recreate`
 - **Volume `quadient-data` ใช้ร่วมกับ `inspire-icm`** ห้ามใช้ `docker compose down -v` หรือ `docker volume prune`
 - **Bind mount `/mnt/quadient-file-share`** ต้องมีอยู่บน host และให้ user ของ container เขียนได้
 - **ไฟล์ `.sh`, `.yaml`, `.env` ต้องเป็น LF** (กำหนดไว้ใน `.gitattributes`)
@@ -53,6 +53,14 @@ Inspire Production Server 17.0 SP8 Factory System
 Net license (<IP ของ License Manager>)
 Logged in to ICM server 'inspire-icm:30353' (...), username 'admin'.
 Started listening on port 30354
+```
+
+Healthcheck ของ compose เรียก `http://127.0.0.1:8080/isready` ภายใน container (เปิดด้วย `ADD_PARAMS: -enablehttpconnections`) — `docker ps` ต้องเป็น `(healthy)`:
+
+```bash
+docker exec inspire-ips curl -s -w '%{http_code}\n' http://127.0.0.1:8080/isready   # 200 = พร้อม + มี license + ICM ทำงาน
+docker exec inspire-ips curl -s http://127.0.0.1:8080/metrics                        # OpenMetrics (ips_*)
+docker exec inspire-ips /opt/Quadient/Designer/InspirePSCLI -s localhost -p 30354 -api version   # ok;17.0.709.2;SP8
 ```
 
 ## Build image

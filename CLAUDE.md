@@ -22,9 +22,10 @@
   `docker build -t localhost/inspire/ips:latest --target ips --build-arg EULA_ACCEPTED=1 -f dockerfiles/Dockerfile content`
 - Port `30354` (IPS server) — client เช่น Designer / `InspirePSCLI.bin -s inspire-ips -p 30354`
 - License: `CX_LIC_SERVER=inspire-lm-0f73b823:9961` ผ่าน network `quadientnet` (โปรเจ็ค `../quadient-17-lm-0f73b823`)
-- ICM: `ICM_HOST=inspire-icm` / `ICM_PORT=30353` (โปรเจ็ค `../quadient-17-icm`); `ICM_PASS` ต้องตรงกับรหัส `admin` ของ ICM
+- ICM: `ICM_HOST=inspire-icm` / `ICM_PORT=30353` (โปรเจ็ค `../quadient-17-icm`); `ICM_PASS` ต้องตรงกับรหัส `admin` ของ ICM (เปลี่ยนรหัสผ่าน Designer: Users | Change Password — ไม่มี CLI สำหรับเปลี่ยน, `-insertadminname` ใช้กู้สิทธิ์เท่านั้น)
+- คู่มือ: `G:\Documents\Inspire Designer 17.0` (`Inspire Production Server - User Manual 17.0 (EN).pdf`, `Inspire Content Manager - User Manual 17.0 (EN).pdf`)
 - Network `quadientnet`, `databasenet` และ volume `quadient-data` เป็น `external` (สร้างโดย ICM — ต้อง up ICM ก่อน); bind mount `/mnt/quadient-file-share` → `/home/node`
-- ตรวจสถานะ: log ต้องมี `Net license (<IP ของ LM>)`, `Logged in to ICM server 'inspire-icm:30353'`, `Started listening on port 30354`
+- ตรวจสถานะ: `docker ps` ต้องเป็น `(healthy)` (healthcheck = `/isready` ที่ port 8080 ภายใน container, เปิดด้วย `ADD_PARAMS: -enablehttpconnections`); ทดสอบ `docker exec inspire-ips /opt/Quadient/Designer/InspirePSCLI -s localhost -p 30354 -api version`; log ต้องมี `Net license (<IP ของ LM>)`, `Logged in to ICM server 'inspire-icm:30353'`, `Started listening on port 30354`
 - Deploy: `docker compose up -d` (systemd unit และ `ReadMe.txt` เดิมอยู่ใน `deprecated/`)
 
 ## ข้อควรระวัง
