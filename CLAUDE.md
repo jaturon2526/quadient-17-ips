@@ -21,16 +21,17 @@
 - Container `inspire-ips` รัน Quadient Inspire Production Server 17 จาก image `localhost/inspire/ips:latest` — build จาก kit ของ Quadient (บน host `~/quadient-icm-build`):
   `docker build -t localhost/inspire/ips:latest --target ips --build-arg EULA_ACCEPTED=1 -f dockerfiles/Dockerfile content`
 - Port `30354` (IPS server) — client เช่น Designer / `InspirePSCLI.bin -s inspire-ips -p 30354`
+- HTTP monitoring: host `${IPS_HTTP_BIND:-127.0.0.1}:${IPS_HTTP_PORT:-8092}` → container 8080 (`/isalive` `/isready` `/metrics`); ICM ใช้ 8091, LM ใช้ 8090
 - License: `CX_LIC_SERVER=inspire-lm-0f73b823:9961` ผ่าน network `quadientnet` (โปรเจ็ค `../quadient-17-lm-0f73b823`)
 - ICM: `ICM_HOST=inspire-icm` / `ICM_PORT=30353` (โปรเจ็ค `../quadient-17-icm`); `ICM_PASS` ต้องตรงกับรหัส `admin` ของ ICM (เปลี่ยนรหัสผ่าน Designer: Users | Change Password — ไม่มี CLI สำหรับเปลี่ยน, `-insertadminname` ใช้กู้สิทธิ์เท่านั้น)
 - คู่มือ: `G:\Documents\Inspire Designer 17.0` (`Inspire Production Server - User Manual 17.0 (EN).pdf`, `Inspire Content Manager - User Manual 17.0 (EN).pdf`)
 - Network `quadientnet`, `databasenet` และ volume `quadient-data` เป็น `external` (สร้างโดย ICM — ต้อง up ICM ก่อน); bind mount `/mnt/quadient-file-share` → `/home/node`
-- ตรวจสถานะ: `docker ps` ต้องเป็น `(healthy)` (healthcheck = `/isready` ที่ port 8080 ภายใน container, เปิดด้วย `ADD_PARAMS: -enablehttpconnections`); ทดสอบ `docker exec inspire-ips /opt/Quadient/Designer/InspirePSCLI -s localhost -p 30354 -api version`; log ต้องมี `Net license (<IP ของ LM>)`, `Logged in to ICM server 'inspire-icm:30353'`, `Started listening on port 30354`
+- ตรวจสถานะ: `docker ps` ต้องเป็น `(healthy)` (healthcheck = `/isready`, เปิดด้วย `ADD_PARAMS: "-enablehttpconnections -waitingtime 120"`); จาก host: `curl http://127.0.0.1:8092/isready`; ทดสอบ `docker exec inspire-ips /opt/Quadient/Designer/InspirePSCLI -s localhost -p 30354 -api version`; log ต้องมี `Net license (<IP ของ LM>)`, `Logged in to ICM server 'inspire-icm:30353'`, `Started listening on port 30354`
 - Deploy: `docker compose up -d` (systemd unit และ `ReadMe.txt` เดิมอยู่ใน `deprecated/`)
 
 ## ข้อควรระวัง
 
-- `inspire-ips.env` มี `ICM_PASS` — git-ignored ห้ามแสดงค่า, ใช้ `inspire-ips.env.example` เป็นแม่แบบ (ต้องไม่มีค่า, CI ตรวจ)
+- `inspire-ips.env` มี `ICM_PASS` (ผู้ใช้เปลี่ยนรหัส ICM เองแล้ว — ใช้ค่าในไฟล์นี้ ห้ามแก้/สุ่มรหัสใหม่เอง) — git-ignored ห้ามแสดงค่า, ใช้ `inspire-ips.env.example` เป็นแม่แบบ (ต้องไม่มีค่า, CI ตรวจ)
 - ต้องเริ่ม LM และ ICM ก่อน IPS; ห้ามแตะ/restart container LM หรือ ICM จากโปรเจ็คนี้
 - Image รันเป็น non-root uid 1001 / gid 0 — ห้ามใส่ `user: root` หรือ `privileged`; คง `security_opt: no-new-privileges:true`
 - ไฟล์ `.sh`, `.yaml`, `.env` ต้องเป็น LF (บังคับด้วย `.gitattributes`)

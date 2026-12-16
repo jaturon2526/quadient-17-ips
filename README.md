@@ -41,6 +41,7 @@ docker compose logs -f inspire-ips
 | Host port | ใช้ทำอะไร |
 | --- | --- |
 | 30354 | IPS server (Designer, `InspirePSCLI`) |
+| 8092 | HTTP `/isalive` `/isready` `/metrics` (default bind `127.0.0.1`; ตั้ง `IPS_HTTP_BIND=0.0.0.0` / `IPS_HTTP_PORT` ใน `.env` เพื่อให้ Prometheus ภายนอกดึงได้) |
 
 Network `quadientnet`, `databasenet` และ volume `quadient-data` เป็น `external` — สร้างไว้แล้วโดยโปรเจ็ค ICM/LM ต้อง `docker compose up -d` ฝั่ง ICM ก่อน
 
@@ -55,11 +56,12 @@ Logged in to ICM server 'inspire-icm:30353' (...), username 'admin'.
 Started listening on port 30354
 ```
 
-Healthcheck ของ compose เรียก `http://127.0.0.1:8080/isready` ภายใน container (เปิดด้วย `ADD_PARAMS: -enablehttpconnections`) — `docker ps` ต้องเป็น `(healthy)`:
+Healthcheck ของ compose เรียก `/isready` (เปิดด้วย `ADD_PARAMS: "-enablehttpconnections -waitingtime 120"`) — `docker ps` ต้องเป็น `(healthy)` ตรวจจาก host ได้ที่ port 8092:
 
 ```bash
-docker exec inspire-ips curl -s -w '%{http_code}\n' http://127.0.0.1:8080/isready   # 200 = พร้อม + มี license + ICM ทำงาน
-docker exec inspire-ips curl -s http://127.0.0.1:8080/metrics                        # OpenMetrics (ips_*)
+curl -s -w '%{http_code}\n' http://127.0.0.1:8092/isalive   # 200 = process ทำงาน
+curl -s -w '%{http_code}\n' http://127.0.0.1:8092/isready   # 200 = พร้อม + มี license + ICM ทำงาน
+curl -s http://127.0.0.1:8092/metrics                        # OpenMetrics (ips_*)
 docker exec inspire-ips /opt/Quadient/Designer/InspirePSCLI -s localhost -p 30354 -api version   # ok;17.0.709.2;SP8
 ```
 

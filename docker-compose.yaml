@@ -5,18 +5,23 @@ services:
     hostname: inspire-ips
     ports:
       - "30354:30354"
+      # HTTP /isalive /isready /metrics (container 8080). Default: this host only;
+      # set IPS_HTTP_BIND=0.0.0.0 in .env for external monitoring (Prometheus)
+      - "${IPS_HTTP_BIND:-127.0.0.1}:${IPS_HTTP_PORT:-8092}:8080"
     env_file:
       - inspire-ips.env          # git-ignored; แม่แบบอยู่ที่ inspire-ips.env.example
     environment:
-      # เปิด HTTP monitoring (/isalive /isready /metrics) ที่ port 8080 ภายใน container (ไม่ publish ออก host)
-      ADD_PARAMS: -enablehttpconnections
+      # Extra IPS CLI flags (init-ips.sh appends ADD_PARAMS):
+      #   -enablehttpconnections  HTTP monitoring on 8080
+      #   -waitingtime 120        wait up to 120 s for License Manager / ICM at startup
+      ADD_PARAMS: "-enablehttpconnections -waitingtime 120"
     healthcheck:
       # isready = รับงานได้ + มี license + ICM ที่เชื่อมอยู่ทำงาน
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/isready"]
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 30s
+      start_period: 60s
     volumes:
       - quadient-data:/opt/Quadient/Inspire-Designer-data:rw
       - /mnt/quadient-file-share:/home/node:rw
