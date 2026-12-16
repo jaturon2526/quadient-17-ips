@@ -27,6 +27,7 @@
 - คู่มือ: `G:\Documents\Inspire Designer 17.0` (`Inspire Production Server - User Manual 17.0 (EN).pdf`, `Inspire Content Manager - User Manual 17.0 (EN).pdf`)
 - Network `quadientnet`, `databasenet` และ volume `quadient-data` เป็น `external` (สร้างโดย ICM — ต้อง up ICM ก่อน); bind mount `/mnt/quadient-file-share` → `/home/node`
 - ตรวจสถานะ: `docker ps` ต้องเป็น `(healthy)` (healthcheck = `/isready`, เปิดด้วย `ADD_PARAMS: "-enablehttpconnections -waitingtime 120"`); จาก host: `curl http://127.0.0.1:8092/isready`; ทดสอบ `docker exec inspire-ips /opt/Quadient/Designer/InspirePSCLI -s localhost -p 30354 -api version`; log ต้องมี `Net license (<IP ของ LM>)`, `Logged in to ICM server 'inspire-icm:30353'`, `Started listening on port 30354`
+- รัน WFD: วางไฟล์ที่ `/mnt/quadient-file-share` แล้ว `docker exec inspire-ips /opt/Quadient/Designer/InspirePSCLI -s localhost -p 30354 /home/node/<file>.wfd -useincluded "*" -o <Output> -e PDF -f /home/node/<out>.pdf` — image ไม่มี Arial: font ต้อง include ใน WFD และใช้ `-useincluded "*"` เสมอ (ห้ามแก้ image/mount font เอง); ดูโมดูลด้วย `InspireCLI.exe -wfd2xml` บน Windows
 - Deploy: `docker compose up -d` (systemd unit และ `ReadMe.txt` เดิมอยู่ใน `deprecated/`)
 
 ## ข้อควรระวัง

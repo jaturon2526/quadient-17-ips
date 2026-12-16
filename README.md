@@ -76,6 +76,20 @@ docker build -t localhost/inspire/ips:latest --target ips \
 
 Image รันเป็น non-root uid 1001 / gid 0; work dir อยู่ใน volume `quadient-data` (`ips/`, `ips-icmcache/`)
 
+## รันงาน (WFD) บน IPS
+
+IPS image มี font แค่ Arimo, Carlito, NotoSansMono — **WFD ต้อง include font ที่ใช้ (เช่น Arial) ไว้ในไฟล์** แล้วเรียกด้วย `-useincluded "*"` (ใช้ไฟล์ที่ include ก่อนไฟล์บนดิสก์; บน Unix ต้องใส่ `*` ในเครื่องหมายคำพูด) ไม่งั้นจะได้ `Warning 7884: File /opt/Quadient/Designer/Fonts/arial.ttf does not exist` + `Critical error 0833`
+
+```bash
+# วาง WFD ไว้ที่ /mnt/quadient-file-share (= /home/node ใน container)
+docker exec inspire-ips /opt/Quadient/Designer/InspirePSCLI -s localhost -p 30354 \
+  /home/node/test.wfd -useincluded "*" -o Output1 -e PDF -f /home/node/test_ips.pdf
+```
+
+- `-o` = ชื่อโมดูล Output ใน WFD, `-e` = engine (จำเป็นถ้า Output ตั้ง `DefaultEngineName` เป็น `None`)
+- ดูชื่อโมดูล/ไฟล์ที่ WFD ใช้: แปลงเป็น XML ด้วย Designer บน Windows `"C:\Program Files\Quadient\Inspire Designer\InspireCLI.exe" -wfd2xml test.wfd -exportusedfiles false` (คำสั่ง `wfd2xml` ของ IPS ก็ต้องโหลด font ได้เช่นกัน)
+- ดูข้อความของ job: `InspirePSCLI -s localhost -p 30354 -api qjm <jobId>`
+
 ## ทดสอบด้วย Designer CLI
 
 ```bash
