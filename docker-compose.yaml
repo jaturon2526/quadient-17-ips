@@ -1,0 +1,31 @@
+services:
+  inspire-ips:
+    image: localhost/inspire/ips:latest
+    container_name: inspire-ips
+    hostname: inspire-ips
+    ports:
+      - "30354:30354"
+    env_file:
+      - inspire-ips.env          # git-ignored; แม่แบบอยู่ที่ inspire-ips.env.example
+    volumes:
+      - quadient-data:/opt/Quadient/Inspire-Designer-data:rw
+      - /mnt/quadient-file-share:/home/node:rw
+    # ไม่ใช้ privileged / user: root
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      - quadientnet
+      - databasenet
+
+networks:
+  quadientnet:
+    name: quadientnet
+  databasenet:
+    name: databasenet
+    external: true
+
+volumes:
+  quadient-data:
+    driver: local
+    name: quadient-data

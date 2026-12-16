@@ -1,0 +1,76 @@
+# Inspire Production Server (IPS) 17
+
+Container ของ Quadient Inspire Production Server 17 (`localhost/inspire/ips:latest`) ที่ดึงงานจาก Inspire Content Manager [`inspire-icm`](../quadient-17-icm) และรับ license จาก License Manager [`inspire-lm-0f73b823`](../quadient-17-lm-0f73b823)
+CI ตรวจ `yamllint`, `docker compose config` และ `trivy` (config + secret) ทุก push
+
+```text
+ Designer / InspirePSCLI ──30354──▶ inspire-ips ──quadientnet──▶ inspire-lm-0f73b823 (license 9961)
+                                        │                   └──▶ inspire-icm (30353)
+                                        ├──databasenet──▶ DB
+                                        └── /mnt/quadient-file-share ──▶ /home/node
+```
+
+## ⚠️ ข้อควรระวัง
+
+- **`inspire-ips.env`** มี `ICM_PASS` ห้ามนำขึ้น git และควรตั้ง `chmod 600` บน host ให้สร้างจาก `inspire-ips.env.example`
+- **ต้องเริ่ม License Manager และ ICM ก่อน IPS** ห้าม restart หรือแตะ container LM/ICM จากโปรเจ็คนี้
+- **`ICM_PASS` ต้องตรงกับรหัส `admin` ของ ICM** ที่เปลี่ยนแล้ว (ห้ามใช้ค่า default)
+- **Volume `quadient-data` ใช้ร่วมกับ `inspire-icm`** ห้ามใช้ `docker compose down -v` หรือ `docker volume prune`
+- **Bind mount `/mnt/quadient-file-share`** ต้องมีอยู่บน host และให้ user ของ container เขียนได้
+- **ไฟล์ `.sh`, `.yaml`, `.env` ต้องเป็น LF** (กำหนดไว้ใน `.gitattributes`)
+
+## ตั้งค่าและรัน
+
+```bash
+cp inspire-ips.env.example inspire-ips.env   # แล้วใส่ค่า (ไฟล์นี้ไม่อยู่ใน git)
+chmod 600 inspire-ips.env
+docker compose up -d
+docker compose logs -f inspire-ips
+```
+
+| ตัวแปร | ความหมาย | ตัวอย่าง |
+| --- | --- | --- |
+| `CX_LICENSE` | `LS` = License Manager, `CL` = cloud key | `LS` |
+| `CX_LIC_SERVER` | host:port ของ License Manager | `inspire-lm-0f73b823:9961` |
+| `THREAD_COUNT` | จำนวน thread ของ IPS | `2` |
+| `ICM_HOST` / `ICM_PORT` | ICM server | `inspire-icm` / `30353` |
+| `ICM_USER` / `ICM_PASS` | user/รหัสของ ICM | `admin` / — |
+
+| Host port | ใช้ทำอะไร |
+| --- | --- |
+| 30354 | IPS server (Designer, `InspirePSCLI`) |
+
+Network `quadientnet` สร้างโดย compose (ใช้ร่วมกับ LM/ICM), `databasenet` เป็น external ต้องมีอยู่ก่อน (`docker network create databasenet`)
+
+## ทดสอบด้วย Designer CLI
+
+```bash
+# shell ใน image designer
+docker run -it --rm -e CX_LICENSE=LS -e CX_LIC_SERVER=inspire-lm-0f73b823:9961 \
+  -v quadient-data:/opt/Quadient/Inspire-Designer-data:rw --network quadientnet \
+  localhost/inspire/designer:latest /bin/bash
+
+# เรียก IPS ผ่าน InspirePSCLI
+docker run -it --rm -e CX_LICENSE=LS -e CX_LIC_SERVER=inspire-lm-0f73b823:9961 \
+  -v quadient-data:/opt/Quadient/Inspire-Designer-data:rw --network quadientnet \
+  localhost/inspire/designer:latest /opt/Quadient/Designer/InspirePSCLI.bin -s inspire-ips -p 30354 -h
+```
+
+> Podman ใช้คำสั่งเดียวกันโดยเปลี่ยน `docker` เป็น `podman`
+
+## ดูแลระบบ
+
+| งาน | คำสั่ง |
+| --- | --- |
+| หยุด / เริ่ม | `docker compose stop` / `docker compose start` |
+| อัปเดตหลัง build image ใหม่ | `docker compose up -d --force-recreate` |
+| ลบ container (เก็บข้อมูลไว้) | `docker compose down` |
+
+## ไฟล์ในโปรเจ็ค
+
+| ไฟล์ | หน้าที่ |
+| --- | --- |
+| `docker-compose.yaml` | service IPS |
+| `inspire-ips.env.example` | แม่แบบของ `inspire-ips.env` |
+| `.github/workflows/ci.yml` | CI: yamllint, compose config, trivy |
+| `deprecated/` | systemd unit และโน้ตเดิม (git-ignored) |

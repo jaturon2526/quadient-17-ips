@@ -1,0 +1,17 @@
+# secrets — ใช้ inspire-ips.env.example เป็นแม่แบบ
+*.env
+.env
+!*.env.example
+
+# macOS metadata
+._*
+.DS_Store
+
+# old podman systemd unit / notes (kept locally only)
+deprecated/
+
+# local-only Claude notes (internal hosts/users)
+CLAUDE.local.md
+
+# Claude Code local settings
+.claude/settings.local.json

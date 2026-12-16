@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint YAML & validate compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: yamllint
+        run: |
+          pipx install yamllint
+          yamllint --strict .
+
+      - name: Validate compose file
+        run: |
+          # dummy values only — real inspire-ips.env is git-ignored
+          sed -e 's/^CX_LICENSE=$/CX_LICENSE=LS/' \
+              -e 's/^CX_LIC_SERVER=$/CX_LIC_SERVER=inspire-lm:9961/' \
+              -e 's/^THREAD_COUNT=$/THREAD_COUNT=2/' \
+              -e 's/^ICM_HOST=$/ICM_HOST=inspire-icm/' \
+              -e 's/^ICM_PORT=$/ICM_PORT=30353/' \
+              -e 's/^ICM_USER=$/ICM_USER=ci/' \
+              -e 's/^ICM_PASS=$/ICM_PASS=ci/' \
+              inspire-ips.env.example > inspire-ips.env
+          docker compose -f docker-compose.yaml config -q
+
+      - name: Check env template has no values
+        run: |
+          if grep -nE '^[A-Z_]+=.+' inspire-ips.env.example; then
+            echo "::error file=inspire-ips.env.example::template must not contain values"
+            exit 1
+          fi
+
+  security:
+    name: Trivy config & secret scan
+    runs-on: ubuntu-latest
+    env:
+      TRIVY_IMAGE: aquasec/trivy:0.77.0
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Misconfiguration scan (compose / IaC)
+        run: >
+          docker run --rm -v "$PWD:/src:ro" "$TRIVY_IMAGE"
+          config --exit-code 1 --severity HIGH,CRITICAL /src
+
+      - name: Secret scan
+        run: >
+          docker run --rm -v "$PWD:/src:ro" "$TRIVY_IMAGE"
+          fs --scanners secret --exit-code 1 /src
