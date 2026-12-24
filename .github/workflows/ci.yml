@@ -26,13 +26,17 @@ jobs:
           # dummy values only — real .env is git-ignored
           sed -e 's/^CX_LICENSE=$/CX_LICENSE=LS/' \
               -e 's/^CX_LIC_SERVER=$/CX_LIC_SERVER=inspire-lm:9961/' \
-              -e 's/^THREAD_COUNT=$/THREAD_COUNT=2/' \
               -e 's/^ICM_HOST=$/ICM_HOST=inspire-icm/' \
               -e 's/^ICM_PORT=$/ICM_PORT=30353/' \
               -e 's/^ICM_USER=$/ICM_USER=ci/' \
               -e 's/^ICM_PASS=$/ICM_PASS=ci/' \
               .env.example > .env
           docker compose -f docker-compose.yaml config -q
+
+      - name: shellcheck
+        run: >
+          docker run --rm -v "$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:v0.10.0
+          build-image.sh deployment-kit/install.sh deployment-kit/make-kit.sh
 
       - name: Check env template has no values
         run: |

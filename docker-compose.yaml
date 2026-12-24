@@ -1,6 +1,12 @@
+# Inspire Production Server. All settings come from .env (git-ignored, template: .env.example)
+
+# fixed project name: same container whatever the folder is called (e.g. an extracted kit)
+name: quadient-17-ips
+
 services:
   inspire-ips:
-    image: localhost/inspire/ips:latest
+    # tag = Quadient version from the build kit (build-image.sh); override with IPS_IMAGE_TAG in .env
+    image: localhost/inspire/ips:${IPS_IMAGE_TAG:-17.0.723.0-SP9}
     container_name: inspire-ips
     hostname: inspire-ips
     ports:
@@ -8,13 +14,21 @@ services:
       # HTTP /isalive /isready /metrics (container 8080). Default: this host only;
       # set IPS_HTTP_BIND=0.0.0.0 in .env for external monitoring (Prometheus)
       - "${IPS_HTTP_BIND:-127.0.0.1}:${IPS_HTTP_PORT:-8092}:8080"
-    env_file:
-      - .env                     # git-ignored; แม่แบบอยู่ที่ .env.example (compose ใช้ไฟล์นี้ interpolate ${IPS_HTTP_*} ด้วย)
     environment:
+      CX_LICENSE: ${CX_LICENSE:-LS}
+      CX_LIC_SERVER: ${CX_LIC_SERVER:?set CX_LIC_SERVER in .env}
+      ICM_HOST: ${ICM_HOST:?set ICM_HOST in .env}
+      ICM_PORT: ${ICM_PORT:-30353}
+      ICM_USER: ${ICM_USER:?set ICM_USER in .env}
+      # init-ips.sh reads the password from this file (not kept in the container env)
+      ICM_PASS_FILE: /run/secrets/icm_pass
+      THREAD_COUNT: ${THREAD_COUNT:-2}
       # Extra IPS CLI flags (init-ips.sh appends ADD_PARAMS):
       #   -enablehttpconnections  HTTP monitoring on 8080
       #   -waitingtime 120        wait up to 120 s for License Manager / ICM at startup
       ADD_PARAMS: "-enablehttpconnections -waitingtime 120"
+    secrets:
+      - icm_pass
     healthcheck:
       # isready = รับงานได้ + มี license + ICM ที่เชื่อมอยู่ทำงาน
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/isready"]
@@ -24,7 +38,7 @@ services:
       start_period: 60s
     volumes:
       - quadient-data:/opt/Quadient/Inspire-Designer-data:rw
-      - /mnt/quadient-file-share:/home/node:rw
+      - ${IPS_FILE_SHARE:-/mnt/quadient-file-share}:/home/node:rw
     # ไม่ใช้ privileged / user: root
     security_opt:
       - no-new-privileges:true
@@ -33,11 +47,15 @@ services:
       - quadientnet
       - databasenet
 
+secrets:
+  icm_pass:
+    environment: ICM_PASS   # from .env; mounted as /run/secrets/icm_pass
+
 networks:
-  quadientnet:                   # สร้างโดย quadient-17-icm / LM
+  quadientnet:                   # สร้างโดย quadient-17-lm-0f73b823
     name: quadientnet
     external: true
-  databasenet:
+  databasenet:                   # สร้างโดย quadient-17-icm
     name: databasenet
     external: true
 

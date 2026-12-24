@@ -16,3 +16,7 @@ CLAUDE.local.md
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# deployment kits (may contain images)
+dist/
+.installed
