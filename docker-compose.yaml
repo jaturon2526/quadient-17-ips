@@ -9,7 +9,7 @@ services:
       # set IPS_HTTP_BIND=0.0.0.0 in .env for external monitoring (Prometheus)
       - "${IPS_HTTP_BIND:-127.0.0.1}:${IPS_HTTP_PORT:-8092}:8080"
     env_file:
-      - inspire-ips.env          # git-ignored; แม่แบบอยู่ที่ inspire-ips.env.example
+      - .env                     # git-ignored; แม่แบบอยู่ที่ .env.example (compose ใช้ไฟล์นี้ interpolate ${IPS_HTTP_*} ด้วย)
     environment:
       # Extra IPS CLI flags (init-ips.sh appends ADD_PARAMS):
       #   -enablehttpconnections  HTTP monitoring on 8080

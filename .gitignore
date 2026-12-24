@@ -1,7 +1,8 @@
-# secrets — ใช้ inspire-ips.env.example เป็นแม่แบบ
+# secrets — ใช้ .env.example เป็นแม่แบบ
 *.env
 .env
 !*.env.example
+!.env.example
 
 # macOS metadata
 ._*

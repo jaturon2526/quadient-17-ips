@@ -32,7 +32,7 @@
 
 ## ข้อควรระวัง
 
-- `inspire-ips.env` มี `ICM_PASS` (ผู้ใช้เปลี่ยนรหัส ICM เองแล้ว — ใช้ค่าในไฟล์นี้ ห้ามแก้/สุ่มรหัสใหม่เอง) — git-ignored ห้ามแสดงค่า, ใช้ `inspire-ips.env.example` เป็นแม่แบบ (ต้องไม่มีค่า, CI ตรวจ)
+- `.env` มี `ICM_PASS` (ผู้ใช้เปลี่ยนรหัส ICM เองแล้ว — ใช้ค่าในไฟล์นี้ ห้ามแก้/สุ่มรหัสใหม่เอง) — git-ignored ห้ามแสดงค่า, ใช้ `.env.example` เป็นแม่แบบ (ต้องไม่มีค่า, CI ตรวจ)
 - ต้องเริ่ม LM และ ICM ก่อน IPS; ห้ามแตะ/restart container LM หรือ ICM จากโปรเจ็คนี้
 - Image รันเป็น non-root uid 1001 / gid 0 — ห้ามใส่ `user: root` หรือ `privileged`; คง `security_opt: no-new-privileges:true`
 - ไฟล์ `.sh`, `.yaml`, `.env` ต้องเป็น LF (บังคับด้วย `.gitattributes`)

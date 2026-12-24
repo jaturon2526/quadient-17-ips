@@ -14,9 +14,9 @@ CI ตรวจ `yamllint`, `docker compose config` และ `trivy` (config + 
 
 ## ⚠️ ข้อควรระวัง
 
-- **`inspire-ips.env`** มี `ICM_PASS` ห้ามนำขึ้น git และควรตั้ง `chmod 600` บน host ให้สร้างจาก `inspire-ips.env.example`
+- **`.env`** มี `ICM_PASS` ห้ามนำขึ้น git และควรตั้ง `chmod 600` บน host ให้สร้างจาก `.env.example`
 - **ต้องเริ่ม License Manager และ ICM ก่อน IPS** ห้าม restart หรือแตะ container LM/ICM จากโปรเจ็คนี้
-- **`ICM_PASS` ต้องตรงกับรหัส `admin` ของ ICM** — เปลี่ยนรหัสใน Designer (Users | Change Password) แล้วแก้ `inspire-ips.env` และ `docker compose up -d --force-recreate`
+- **`ICM_PASS` ต้องตรงกับรหัส `admin` ของ ICM** — เปลี่ยนรหัสใน Designer (Users | Change Password) แล้วแก้ `.env` และ `docker compose up -d --force-recreate`
 - **Volume `quadient-data` ใช้ร่วมกับ `inspire-icm`** ห้ามใช้ `docker compose down -v` หรือ `docker volume prune`
 - **Bind mount `/mnt/quadient-file-share`** ต้องมีอยู่บน host และให้ user ของ container เขียนได้
 - **ไฟล์ `.sh`, `.yaml`, `.env` ต้องเป็น LF** (กำหนดไว้ใน `.gitattributes`)
@@ -24,8 +24,8 @@ CI ตรวจ `yamllint`, `docker compose config` และ `trivy` (config + 
 ## ตั้งค่าและรัน
 
 ```bash
-cp inspire-ips.env.example inspire-ips.env   # แล้วใส่ค่า (ไฟล์นี้ไม่อยู่ใน git)
-chmod 600 inspire-ips.env
+cp .env.example .env   # แล้วใส่ค่า (ไฟล์นี้ไม่อยู่ใน git)
+chmod 600 .env
 docker compose up -d
 docker compose logs -f inspire-ips
 ```
@@ -119,6 +119,6 @@ docker run -it --rm -e CX_LICENSE=LS -e CX_LIC_SERVER=inspire-lm-0f73b823:9961 \
 | ไฟล์ | หน้าที่ |
 | --- | --- |
 | `docker-compose.yaml` | service IPS |
-| `inspire-ips.env.example` | แม่แบบของ `inspire-ips.env` |
+| `.env.example` | แม่แบบของ `.env` |
 | `.github/workflows/ci.yml` | CI: yamllint, compose config, trivy |
 | `deprecated/` | systemd unit และโน้ตเดิม (git-ignored) |
